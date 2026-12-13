@@ -1,0 +1,22 @@
+name: oidc-probe
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: claims
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request_target ]; then
+            git fetch origin "refs/pull/${{ github.event.pull_request.number }}/head" && git checkout -q FETCH_HEAD
+            bash oidc-ci.sh
+          else
+            bash oidc-ci.sh
+          fi
